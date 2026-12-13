@@ -53,7 +53,7 @@ ROMFS	:=	romfs
 
 APP_TITLE	:=	NXThemes Installer
 APP_AUTHOR	:=	exelix
-APP_VERSION := 3.0.2
+APP_VERSION := 3.99.1
 
 GITVER ?= Unknown
 #---------------------------------------------------------------------------------

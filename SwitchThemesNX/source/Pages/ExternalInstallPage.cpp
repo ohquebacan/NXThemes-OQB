@@ -1,5 +1,6 @@
 #include "ExternalInstallPage.hpp"
 #include "../ViewFunctions.hpp"
+#include "../fs.hpp"
 #include "ThemeEntry/ThemeEntry.hpp"
 #include "CfwSelectPage.hpp"
 #include "../UI/UIManagement.hpp"
@@ -32,7 +33,7 @@ void ExternalInstallPage::Render(int X, int Y)
 		if (installationErrorMessage.size())
 			Utils::ImGuiCenterString(installationErrorMessage);
 		else
-			Utils::ImGuiCenterString("Installation completed.");
+			Utils::ImGuiCenterString(fs::path::AmbosLados ? std::string("Installation completed for emuNAND and sysMMC.") : "Installation completed, only for " + fs::path::LadoActual() + ".");
 
 		ImGui::SetCursorPosY(SCR_H - 180);
 		auto res = Utils::ImGuiCenterButtons({ "Exit to homebrew launcher" ,"Reboot" });
@@ -49,7 +50,7 @@ void ExternalInstallPage::Render(int X, int Y)
 	else
 	{
 		ImGui::SetCursorPosY(10);
-		Utils::ImGuiCenterString("Install theme(s) from external source");
+		Utils::ImGuiCenterString(fs::path::AmbosLados ? std::string("Install theme(s) for emuNAND and sysMMC") : "Install theme(s) only for " + fs::path::LadoActual());
 
 		ImGui::SetCursorPosY(SCR_H - 50);
 		auto choice = Utils::ImGuiCenterButtons({ "Confirm install (+ button)", "Cancel" });
