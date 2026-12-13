@@ -76,7 +76,7 @@ bool ThemeEntry::Install(bool ShowDialogs)
 
 	if (ShowDialogs) 
 	{
-		const std::string donde = fs::path::AmbosLados ? "Installed for emuNAND and sysMMC." : "Installed only for " + fs::path::LadoActual() + ".";
+		const std::string donde = fs::path::EnAmbos() ? "Installed for emuNAND and sysMMC." : "Installed only for " + fs::path::LadoActual() + ".";
 		if (InstallLog.empty())
 			DialogBlocking(donde + " Restart the console to apply the changes");
 		else

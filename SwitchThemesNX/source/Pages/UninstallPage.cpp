@@ -62,7 +62,7 @@ void UninstallPage::Render(int X, int Y)
 	Utils::ImGuiSetupPage(this, X, Y);
 	ImGui::PushFont(font30);
 
-	ImGui::TextWrapped("%s", ("Use these options to uninstall the currently installed themes. They only affect " + fs::path::LadoActual() + ": the other system keeps its theme.").c_str());
+	ImGui::TextWrapped("%s", (fs::path::EnAmbos() ? std::string("Use these options to uninstall the currently installed themes.") : "Use these options to uninstall the currently installed themes. They only affect " + fs::path::LadoActual() + ": the other system keeps its theme.").c_str());
 
 	ImGui::PushStyleColor(ImGuiCol_Button, u32(0x5B700009f));
 
@@ -70,7 +70,7 @@ void UninstallPage::Render(int X, int Y)
 	{
 		PushFunction([]() {
 			if (!YesNoPage::Ask(
-				"This will remove the installed theme of " + fs::path::LadoActual() + " for all the supported home menu parts.\n"
+				"This will remove the installed theme" + (!fs::path::EnAmbos() ? " of " + fs::path::LadoActual() : std::string()) + " for all the supported home menu parts.\n"
 				"Do you want to continue ?"
 			))
 				return;

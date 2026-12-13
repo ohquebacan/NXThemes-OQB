@@ -29,6 +29,9 @@ namespace fs::path
 	   antes que contents/). Con AmbosLados, a contents/ como siempre. */
 	extern bool AmbosLados;
 	bool EsEmummc();
+	bool SoportaPorLado();
+	// Va a contents/: por eleccion o porque este Atmosphere no lee las carpetas por lado.
+	bool EnAmbos();
 	std::string ThemeTitlesFolder();
 	std::string LadoActual();
 

@@ -263,8 +263,13 @@ void SettingsPage::Render(int X, int Y)
 	ImGui::NewLine();
 
 	ImGui::Text("Where to install (OQB)");
-	ImGui::TextWrapped("%s", ("Running on " + fs::path::LadoActual() + ". By default themes are installed only for this system, so a theme made for another firmware can't crash the other one.").c_str());
-	ImGui::Checkbox("Install on both emuNAND and sysMMC (only if both have the same firmware)", &fs::path::AmbosLados);
+	if (fs::path::SoportaPorLado())
+	{
+		ImGui::TextWrapped("%s", ("Running on " + fs::path::LadoActual() + ". By default themes are installed only for this system, so a theme made for another firmware can't crash the other one.").c_str());
+		ImGui::Checkbox("Install on both emuNAND and sysMMC (only if both have the same firmware)", &fs::path::AmbosLados);
+	}
+	else
+		ImGui::TextWrapped("This Atmosphere can't keep a different theme for emuNAND and sysMMC, so themes are installed for both (OQB's Atmosphere can).");
 
 	ImGui::NewLine();
 

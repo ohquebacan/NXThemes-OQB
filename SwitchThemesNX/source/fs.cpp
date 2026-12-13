@@ -63,9 +63,39 @@ std::string fs::path::LadoActual()
 	return EsEmummc() ? "emuNAND" : "sysMMC";
 }
 
+/* El Atmosphere de OQB pone atmosphere!oqb_contents_por_lado = 1. Con el
+   oficial (u otro) no existe y contents_emummc/ no se leeria: el tema no
+   saldria. Entonces se instala en contents/, como la app original. */
+bool fs::path::SoportaPorLado()
+{
+#ifdef __SWITCH__
+	static int cache = -1;
+	if (cache < 0)
+	{
+		cache = 0;
+		if (R_SUCCEEDED(setsysInitialize()))
+		{
+			u8 v = 0;
+			u64 size = 0;
+			if (R_SUCCEEDED(setsysGetSettingsItemValue("atmosphere", "oqb_contents_por_lado", &v, sizeof(v), &size)) && size == sizeof(v))
+				cache = v != 0;
+			setsysExit();
+		}
+	}
+	return cache == 1;
+#else
+	return true;
+#endif
+}
+
+bool fs::path::EnAmbos()
+{
+	return AmbosLados || !SoportaPorLado();
+}
+
 std::string fs::path::ThemeTitlesFolder()
 {
-	if (AmbosLados)
+	if (EnAmbos())
 		return FsMitmFolder();
 	return ::CfwFolder + (EsEmummc() ? "contents_emummc/" : "contents_sysmmc/");
 }
@@ -375,7 +405,7 @@ void fs::theme::UninstallTheme(bool full)
 void fs::theme::CreateMitmStructure(const string& id)
 {
 	/* En los dos lados: lo de cada lado taparia a contents/, se quita. */
-	if (path::AmbosLados)
+	if (path::AmbosLados && path::SoportaPorLado())
 	{
 		DeleteDirectory(::CfwFolder + "contents_emummc/" + id);
 		DeleteDirectory(::CfwFolder + "contents_sysmmc/" + id);
