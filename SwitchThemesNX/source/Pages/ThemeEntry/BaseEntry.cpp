@@ -76,10 +76,11 @@ bool ThemeEntry::Install(bool ShowDialogs)
 
 	if (ShowDialogs) 
 	{
+		const std::string donde = fs::path::AmbosLados ? "Installed for emuNAND and sysMMC." : "Installed only for " + fs::path::LadoActual() + ".";
 		if (InstallLog.empty())
-			DialogBlocking("Done, restart the console to apply the changes");
+			DialogBlocking(donde + " Restart the console to apply the changes");
 		else
-			DialogBlocking("Done, restart the console to apply the changes.\n\nThe following warnings were generated:\n" + InstallLog);
+			DialogBlocking(donde + " Restart the console to apply the changes.\n\nThe following warnings were generated:\n" + InstallLog);
 
 		// If !ShowDialogs keep the install log so it can be displayed by the caller
 		InstallLog.clear();

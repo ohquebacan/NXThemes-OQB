@@ -34,9 +34,45 @@ const std::string& fs::path::CfwFolder() { return ::CfwFolder; }
 
 std::string fs::path::FsMitmFolder() { return ::CfwFolder + TitlesFolder; }
 
+bool fs::path::AmbosLados = false;
+
+bool fs::path::EsEmummc()
+{
+#ifdef __SWITCH__
+	static int cache = -1;
+	if (cache < 0)
+	{
+		u64 out = 0;
+		cache = 0;
+		if (R_SUCCEEDED(splInitialize()))
+		{
+			// ExosphereEmummcType: 0 = sysMMC.
+			if (R_SUCCEEDED(splGetConfig((SplConfigItem)65007, &out)))
+				cache = out != 0;
+			splExit();
+		}
+	}
+	return cache == 1;
+#else
+	return false;
+#endif
+}
+
+std::string fs::path::LadoActual()
+{
+	return EsEmummc() ? "emuNAND" : "sysMMC";
+}
+
+std::string fs::path::ThemeTitlesFolder()
+{
+	if (AmbosLados)
+		return FsMitmFolder();
+	return ::CfwFolder + (EsEmummc() ? "contents_emummc/" : "contents_sysmmc/");
+}
+
 std::string fs::path::RomfsFolder(const std::string& contentID)
 {
-	return path::FsMitmFolder() + contentID + "/romfs/";
+	return path::ThemeTitlesFolder() + contentID + "/romfs/";
 }
 
 std::string fs::path::GetFreeDownloadFolder()
@@ -293,20 +329,28 @@ bool fs::theme::ShouldRescanThemeList()
 
 void fs::theme::UninstallTheme(bool full)
 {
+	/* El lado actual y, si este lado no tiene tema propio, el de contents/
+	   (instalado con la app original o con "los dos lados"). */
+	std::vector<string> carpetas = { path::ThemeTitlesFolder() };
+	if (carpetas[0] != path::FsMitmFolder() && !std::filesystem::is_directory(carpetas[0] + "0100000000001000"))
+		carpetas.push_back(path::FsMitmFolder());
+
+	for (const auto& base : carpetas)
+	{
 	if (full)
 	{
-		DeleteDirectory(path::FsMitmFolder() + "0100000000001000");
-		DeleteDirectory(path::FsMitmFolder() + "0100000000001013");
+		DeleteDirectory(base + "0100000000001000");
+		DeleteDirectory(base + "0100000000001013");
 	}
 	else
 	{
-		DeleteDirectory(path::FsMitmFolder() + "0100000000001000/romfs");
-		DeleteDirectory(path::FsMitmFolder() + "0100000000001013/romfs");
+		DeleteDirectory(base + "0100000000001000/romfs");
+		DeleteDirectory(base + "0100000000001013/romfs");
 
 		// Additionally, delete any backup folders that have been created by the update check sysmodule
-		if (std::filesystem::is_directory(path::FsMitmFolder() + "0100000000001000"))
+		if (std::filesystem::is_directory(base + "0100000000001000"))
 		{
-			for (auto& p : std::filesystem::directory_iterator(path::FsMitmFolder() + "0100000000001000"))
+			for (auto& p : std::filesystem::directory_iterator(base + "0100000000001000"))
 			{
 				if (!p.is_directory())
 					continue;
@@ -322,14 +366,22 @@ void fs::theme::UninstallTheme(bool full)
 		}
 	}
 
-	DeleteDirectory(path::FsMitmFolder() + "0100000000001007"); //Player select
-	DeleteDirectory(path::FsMitmFolder() + "0100000000000811"); //Custom font
-	DeleteDirectory(path::FsMitmFolder() + "0100000000000039"); //needed to enable custom font
+	DeleteDirectory(base + "0100000000001007"); //Player select
+	DeleteDirectory(base + "0100000000000811"); //Custom font
+	DeleteDirectory(base + "0100000000000039"); //needed to enable custom font
+	}
 }
 
 void fs::theme::CreateMitmStructure(const string& id)
 {
-	string path = path::FsMitmFolder();
+	/* En los dos lados: lo de cada lado taparia a contents/, se quita. */
+	if (path::AmbosLados)
+	{
+		DeleteDirectory(::CfwFolder + "contents_emummc/" + id);
+		DeleteDirectory(::CfwFolder + "contents_sysmmc/" + id);
+	}
+
+	string path = path::ThemeTitlesFolder();
 	CreateDirectory(path);
 	path += id + "/";
 	CreateDirectory(path);
@@ -362,7 +414,7 @@ void fs::theme::WriteSystemVersionFile()
 	try
 	{
 		WriteFile(
-			fs::path::FsMitmFolder() + ThemeTargetInfo::TitleIdToString(ThemeTargetInfo::QlaunchID) + "/version_hash.bin",
+			fs::path::ThemeTitlesFolder() + ThemeTargetInfo::TitleIdToString(ThemeTargetInfo::QlaunchID) + "/version_hash.bin",
 			hos::VersionHash);
 
 		VersionAlreadyWritten = true;

@@ -24,6 +24,14 @@ namespace fs::path
 	std::string FsMitmFolder();
 	std::string RomfsFolder(const std::string& contentID);
 
+	/* OQB: los temas van a la carpeta del lado con el que se arranco
+	   (contents_emummc/ o contents_sysmmc/; el Atmosphere de OQB la usa
+	   antes que contents/). Con AmbosLados, a contents/ como siempre. */
+	extern bool AmbosLados;
+	bool EsEmummc();
+	std::string ThemeTitlesFolder();
+	std::string LadoActual();
+
 	std::string GetFreeDownloadFolder();
 
 	// Modifies in-place

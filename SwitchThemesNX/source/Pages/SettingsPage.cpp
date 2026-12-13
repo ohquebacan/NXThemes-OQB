@@ -262,6 +262,12 @@ void SettingsPage::Render(int X, int Y)
 
 	ImGui::NewLine();
 
+	ImGui::Text("Where to install (OQB)");
+	ImGui::TextWrapped("%s", ("Running on " + fs::path::LadoActual() + ". By default themes are installed only for this system, so a theme made for another firmware can't crash the other one.").c_str());
+	ImGui::Checkbox("Install on both emuNAND and sysMMC (only if both have the same firmware)", &fs::path::AmbosLados);
+
+	ImGui::NewLine();
+
 	ImGui::Text("Layout parts options");
 	ImGui::Checkbox("Enable custom icons", &Settings::UseIcons);
 	ImGui::Checkbox("Enable extra layouts (eg. common.szs)", &Settings::UseCommon);
